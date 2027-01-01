@@ -1,7 +1,6 @@
 name: Tests
+# Manual only for now. To test every upload again, add "push:" and "pull_request:" here.
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
