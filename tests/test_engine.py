@@ -149,6 +149,7 @@ def test_bad_files():
     ("tantalum 10uF", "capacitor", "tantalum_cap"), ("trimmer capacitor 30pF", "capacitor", "trimmer_cap"), ("BC547C", "transistor", "npn"),
     ("BT136", "transistor", "triac"), ("LM358P", "ic", "op_amp"), ("LM35", "sensor", "temperature"), ("DHT22", "sensor", "humidity"),
     ("9V battery clip", "power", "battery_holder"), ("5V relay module", "relay", "relay_module"), ("B40C1500", "diode", "bridge"),
+    ("LTR-390UV", "sensor", "light_sensor"), ("BH1750 x2", "sensor", "light_sensor"), ("T3.15A-L250V", "fuse", "fuse"), ("F500mA 250V", "fuse", "fuse"), ("TIP31C", "transistor", "npn"),
     ("weird thing", "other", "other"), ("220R", "resistor", "resistor"), ("4.7uF electrolytic", "capacitor", "electrolytic_cap")])
 def test_types(text, kind, typ):
     p = e.place(e.parse_part(text))

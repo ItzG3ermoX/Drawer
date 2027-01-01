@@ -234,6 +234,7 @@ TECH = {"NPN": "npn", "PNP": "pnp", "NPN darlington": "darlington", "PNP darling
 # Part numbers that say what the part is.
 NUMBERS = [(re.compile(rx), t) for rx, t in (
     (r"^(DHT\d\d|AM23\d\d|SHT\d\d|HTU21|SI7021|AHT\d\d)", "humidity"), (r"^(DS18[BS]?20|LM35($|[A-Z])|LM75($|[A-Z])|TMP\d\d|MAX6675)", "temperature"),
+    (r"^(LTR-?\d{3}|BH17\d\d|TSL2\d{3}|VEML\d+|MAX44009|APDS-?99\d\d|SI11(32|45)|TCS34\d+)", "light_sensor"), (r"^[TF]\d+(\.\d+)?M?A($|[LH]?\d*V?$|-[LHE]?\d*V?$)", "fuse"),
     (r"^(BMP\d+|BME\d+|MS5611|LPS\d\d)", "pressure"), (r"^HC-?SR0?4", "distance"), (r"^VL53", "distance"), (r"^HC-?SR50\d", "motion"),
     (r"^(MPU\d{4}|ADXL\d+|HMC5883|QMC5883|LSM\d+)", "imu"), (r"^(TSOP\d+|VS1838)", "ir_receiver"), (r"^MQ-?\d+$", "gas"),
     (r"^(ACS712|INA\d{3})", "current_sensor"), (r"^(A3144|SS49)", "hall"), (r"^(BT13\d|BTA\d\d|MAC97|TIC2\d\d|Z0\d{3})", "triac"),

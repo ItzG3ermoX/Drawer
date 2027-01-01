@@ -413,12 +413,16 @@ function pickParts(title, list, done) {
 /* A QR code for one part, or for a box that holds several. */
 let qrJob = null;
 const byId = id => S.parts.find(p => p.id === id);
-function boxName(ids) {
-  const ps = ids.map(byId).filter(Boolean), types = [...new Set(ps.map(typeName))];
-  const names = types.length > 1 || ps.length === 1 ? types : ps.map(p => p.name);
-  const base = names.slice(0, 3).join(" + ").slice(0, 80) + (names.length > 3 ? " and more" : "");
+const plurals = t => / or | with |s$/.test(t) ? t : /(x|ch|sh|ss)$/.test(t) ? t + "es" : /[^aeiou]y$/.test(t) ? t.slice(0, -1) + "ies" : t + "s";
+/* A short name for what is inside: "Microswitches", "Speaker + buzzer", "Switches and buttons" or "Fuses and more". */
+function boxName(ids, own) {
+  const ps = ids.map(byId).filter(Boolean), count = {};
+  ps.forEach(p => { const t = typeName(p); count[t] = (count[t] || 0) + 1; });
+  const known = t => t !== "Other part", types = Object.keys(count).sort((a, b) => known(b) - known(a) || count[b] - count[a]), kinds = new Set(ps.map(p => p.kind));
+  const two = types.length === 2 ? `${types[0]} + ${types[1].replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}` : "";
+  const base = !types.length ? "Box" : types.length === 1 ? plurals(types[0]) : two && two.length <= 24 ? two : kinds.size === 1 ? KIND[ps[0].kind] : `${plurals(types[0])} and more`;
   let name = base;
-  for (let n = 2; S.places.some(b => b.name.toLowerCase() === name.toLowerCase()); n++) name = `${base} ${n}`;
+  for (let n = 2; S.places.some(b => b.id !== own && b.name.toLowerCase() === name.toLowerCase()); n++) name = `${base} ${n}`;
   return name;
 }
 function qrStart(p, box) {
@@ -593,7 +597,8 @@ const actions = {
   order: orderDialog,
   labels: labelDialog,
   newplace: () => ask(`<h2>Add a place</h2><label class="f">Name<input name="name" required placeholder="drawer 3"></label>${area("notes", "Notes", "", 2)}${buttons("Add place")}`, async d => { const j = await act("POST", "/api/places", d, "Place added"); if (j) location.hash = `places/${j.place}`; return j; }),
-  placeedit: el => { const b = cur = S.places.find(x => x.id === +el.dataset.id); ask(`<h2>Edit place</h2><label class="f">Name<input name="name" required value="${esc(b.name)}"><p class="hint">A printed label keeps working after a new name.</p></label>${area("notes", "Notes", b.notes, 2)}${buttons("Save", "delplace")}`, d => act("PATCH", `/api/places/${b.id}`, d, "Saved")); },
+  shortname: b => dlg.querySelector("[name=name]").value = boxName(S.parts.filter(p => p.place_id === +b.dataset.id && !p.board_id).map(p => p.id), +b.dataset.id),
+  placeedit: el => { const b = cur = S.places.find(x => x.id === +el.dataset.id); ask(`<h2>Edit place</h2><label class="f">Name<input name="name" required value="${esc(b.name)}"><p class="hint">A printed label keeps working after a new name.</p></label>${b.name.length > 24 && S.parts.some(p => p.place_id === b.id && !p.board_id) ? `<button type="button" class="btn small" data-do="shortname" data-id="${b.id}">Use a short name</button>` : ""}${area("notes", "Notes", b.notes, 2)}${buttons("Save", "delplace")}`, d => act("PATCH", `/api/places/${b.id}`, d, "Saved")); },
   delplace: async () => { if (confirm(`Delete ${cur.name}? Its parts stay, without a place.`) && await act("DELETE", `/api/places/${cur.id}`, null, "Deleted")) { dlg.close(); location.hash = "places"; } },
   placenew: b => ask(`<h2>Add new parts to ${esc(placeName(+b.dataset.id))}</h2>${area("text", "Parts", "", 9, "One part per line, <code>x5</code> for the count.")}${buttons("Add parts")}`, d => act("POST", "/api/parts", {...d, location:placeName(+b.dataset.id)}, "Parts added")),
   putpart: b => { const id = +b.dataset.id; pickParts(`Add to ${esc(placeName(id))}`, S.parts.filter(p => !p.board_id && p.place_id !== id), ids => act("PATCH", `/api/places/${id}`, {add:ids}, `${plural(ids.length, "part")} added to ${placeName(id)}`)); },
