@@ -71,6 +71,7 @@ changes. Scan them inside Drawer, with the code button next to the search box.
 - "Add to print sheet" collects labels on one A4. The printer button at the top shows how many are waiting.
   The sheet is kept on the server, so you can add labels on the phone and print them from a computer.
   "My own size" takes any width and height in millimetres, for example to fit the label field of a box.
+  Tap one label on the sheet to change only its size. Equal sizes are printed together, so they are easy to cut.
 - For a box with several parts, open one of them, tap "QR code", then "+ Add" and tick the others. The label
   is for the box, so what is in it can change without a new print.
 - In a place, "Scan a part into it" puts the scanned part there.

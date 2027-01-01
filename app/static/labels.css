@@ -5,10 +5,11 @@
 body{margin:0;background:#e3e8ed;color:#000;font:16px/1.3 BarlowSC,sans-serif}
 #tools{background:#1c4c84;color:#fff;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 #tools p{margin:0;width:100%}
-#tools button,#tools select,#tools input{font:inherit;min-height:42px;padding:6px 12px;border-radius:4px;border:1px solid #9aa6b2;background:#fff;color:#17222e}
-#tools input{width:64px}#tools .main{background:#f2b544;border-color:#f2b544;font-weight:600}
-main{background:#fff;margin:16px auto;padding:8mm;max-width:210mm;display:flex;flex-wrap:wrap;align-content:flex-start}
-.lab{position:relative;display:flex;align-items:center;gap:1.5mm;border:.2mm dashed #888;margin:0 -.2mm -.2mm 0;padding:1.200mm;overflow:hidden;break-inside:avoid;font-weight:600}
+#tools button,#tools select,#tools input,#one button,#one select,#one input{font:inherit;min-height:42px;padding:6px 12px;border-radius:4px;border:1px solid #9aa6b2;background:#fff;color:#17222e}
+#tools input{width:64px}#tools .main,#one .main{background:#f2b544;border-color:#f2b544;font-weight:600}
+.page{background:#fff;margin:16px auto;padding:8mm;max-width:210mm}
+.row{display:flex;align-items:flex-start;break-inside:avoid}
+.lab{position:relative;flex:none;display:flex;align-items:center;gap:1.5mm;border:.2mm dashed #888;margin:0 -.2mm -.2mm 0;padding:1.200mm;overflow:hidden;break-inside:avoid;font-weight:600}
 .lab svg{flex:none;display:block}
 .lab div{min-width:0;min-height:0;flex:1;align-self:stretch;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .lab.tall{flex-direction:column;gap:.4mm;text-align:center}
@@ -16,9 +17,20 @@ main{background:#fff;margin:16px auto;padding:8mm;max-width:210mm;display:flex;f
 .lab b,.lab small{display:block;flex:none;overflow-wrap:break-word;font-weight:600;line-height:1.1}
 .lab [hidden]{display:none}
 .lab small{color:#333}
+.pick{position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer}
+.pick:hover{background:#1c4c8414}
+.pick:focus-visible,.on .pick{outline:3px solid #1c4c84;outline-offset:-3px}
+.on .pick{background:#f2b54440}
+.lab{scroll-margin:20px 0 190px}
+#one{position:fixed;left:0;right:0;bottom:0;background:#1c4c84;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;box-shadow:0 -2px 0 #f2b544}
+#one[hidden],#one [hidden]{display:none}
+#one b{width:100%;overflow-wrap:anywhere}#one select{max-width:100%}#one input{width:76px}#one p{margin:0;width:100%}#one p:empty{display:none}
+.sizing{padding-bottom:190px}
 .off{position:absolute;bottom:0;right:0;width:26px;height:26px;padding:0;border:0;background:#17222e;color:#fff;font:600 18px/1 BarlowSC,sans-serif;cursor:pointer}
 .tall .off{top:0;bottom:auto}
 #tools button:disabled{opacity:.5}
 #tools [hidden]{display:none}
 #own input{width:76px}
-@media print{#tools,.off{display:none}body{background:#fff}main{margin:0;padding:0;max-width:none}}
+/* narrow screens: let the labels flow, only the paper needs its real rows */
+@media screen and (max-width:810px){.page{display:flex;flex-wrap:wrap;align-items:flex-start}.row{display:contents}}
+@media print{#tools,#one,.off,.pick{display:none}body,.sizing{background:#fff;padding:0}.page{margin:0;padding:0;max-width:none}.page+.page{break-before:page}}

@@ -295,3 +295,21 @@ def test_own_label_size(c):
     assert ok(c.get("/api/label-size")) == dict(w=37, h=34)
     for bad in (dict(w=5, h=34), dict(w=37, h=999), dict(w="37", h=34), dict(w=True, h=34), {}):
         assert c.put("/api/label-size", json=bad).status_code == 400
+
+
+def test_size_of_one_label(c):
+    s = add(c, "BC547C x3\n1k x5 @drawer 1")
+    p, box = {x["name"]: x["id"] for x in s["parts"]}, s["places"][0]["id"]
+    ok(c.post("/api/print-list", json=dict(boxes=[box], parts=[p["BC547C"]])))
+    sizes = lambda: {x["title"]: (x.get("w"), x.get("h")) for x in ok(c.get("/api/labels"))}
+    ok(c.put("/api/print-list", json=dict(kind="box", id=box, w=37, h=34)))
+    assert sizes() == {"drawer 1": (37, 34), "BC547C": (None, None)}
+    assert ok(c.get("/api/label-size")) == dict(w=60, h=25)                          # the rest keep theirs
+    ok(c.post("/api/print-list", json=dict(boxes=[box])))
+    assert sizes()["drawer 1"] == (37, 34)                                           # adding it again changes nothing
+    assert "w" not in ok(c.get(f"/api/labels?boxes={box}"))[0]
+    for bad in (dict(w=5, h=34), dict(w=37), dict(w="37", h=34), dict(w=37, h=34, kind="x"), dict(w=37, h=34, id="1")):
+        assert c.put("/api/print-list", json=dict(dict(kind="box", id=box), **bad)).status_code == 400
+    assert c.put("/api/print-list", json=dict(kind="part", id=p["1 kΩ"], w=37, h=34)).status_code == 404      # not on the sheet
+    ok(c.put("/api/print-list", json=dict(kind="box", id=box, w=None, h=None)))
+    assert sizes()["drawer 1"] == (None, None)

@@ -5,4 +5,9 @@
 <span id="own" hidden><label>Width <input id="w" type="number" inputmode="decimal" min="20" max="190" step="0.5"></label> <label>Height <input id="h" type="number" inputmode="decimal" min="15" max="270" step="0.5"></label> mm</span>
 <label>Copies of each <input id="n" type="number" min="1" max="20" value="1"></label><button id="print" class="main">Print</button><button id="clear" hidden>Empty the sheet</button>
 <p id="info" role="status"></p></div>
-<main id="sheet"></main><script src="/labels.js"></script></body></html>
+<main id="sheet"></main>
+<section id="one" aria-label="Size of one label" hidden><b id="onename"></b>
+<label>Size <select id="onesize"></select></label>
+<span id="oneown" hidden><label>Width <input id="onew" type="number" inputmode="decimal" min="20" max="190" step="0.5"></label> <label>Height <input id="oneh" type="number" inputmode="decimal" min="15" max="270" step="0.5"></label> mm</span>
+<button id="onedone" class="main">Done</button><p id="onemsg" role="status"></p></section>
+<script src="/labels.js"></script></body></html>

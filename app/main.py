@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS places(
   created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS print_list(
-  kind TEXT NOT NULL, ref INTEGER NOT NULL, added TEXT NOT NULL, PRIMARY KEY(kind, ref));
+  kind TEXT NOT NULL, ref INTEGER NOT NULL, added TEXT NOT NULL, w REAL, h REAL, PRIMARY KEY(kind, ref));
 CREATE TABLE IF NOT EXISTS sheets(
   key TEXT PRIMARY KEY, file TEXT NOT NULL, source TEXT NOT NULL DEFAULT '', created TEXT NOT NULL);
 """
@@ -82,6 +82,9 @@ STATIC = os.path.join(os.path.dirname(__file__), "static")
 with sqlite3.connect(DB) as _c:
     _c.execute("PRAGMA journal_mode=WAL")
     _c.executescript(SCHEMA)
+    if "w" not in [r[1] for r in _c.execute("PRAGMA table_info(print_list)")]:      # made before labels had their own sizes
+        _c.execute("ALTER TABLE print_list ADD COLUMN w REAL")
+        _c.execute("ALTER TABLE print_list ADD COLUMN h REAL")
 
 
 def db():
@@ -643,6 +646,28 @@ def remove_labels():
     return jsonify(left=len(waiting()))
 
 
+BAD_SIZE = "A label can be 20 to 190 mm wide and 15 to 270 mm high."
+
+
+def good_size(w, h):
+    return all(type(x) in (int, float) for x in (w, h)) and 20 <= w <= 190 and 15 <= h <= 270
+
+
+@app.put("/api/print-list")
+def size_one_label():
+    """A size for one label on the sheet. Without a size it follows the rest again."""
+    d = body()
+    kind, i, w, h = (d.get(k) for k in ("kind", "id", "w", "h"))
+    if kind not in ("box", "part") or type(i) is not int:
+        return fail("Choose a label.")
+    if not (w is None and h is None) and not good_size(w, h):
+        return fail(BAD_SIZE)
+    with db():
+        if not db().execute("UPDATE print_list SET w=?, h=? WHERE kind=? AND ref=?", (w, h, kind, i)).rowcount:
+            return fail("This label is no longer on the print sheet.", 404)
+    return jsonify(w=w, h=h)
+
+
 @app.get("/api/label-size")
 def get_label_size():
     """Kept here, so a size set on the phone is used when printing from a computer."""
@@ -655,8 +680,8 @@ def get_label_size():
 def set_label_size():
     d = body()
     w, h = d.get("w"), d.get("h")
-    if not all(type(x) in (int, float) for x in (w, h)) or not (20 <= w <= 190 and 15 <= h <= 270):
-        return fail("A label can be 20 to 190 mm wide and 15 to 270 mm high.")
+    if not good_size(w, h):
+        return fail(BAD_SIZE)
     with db():
         db().execute("INSERT OR REPLACE INTO settings(key,value) VALUES('label_size',?)", (json.dumps([w, h]),))
     return jsonify(w=w, h=h)
@@ -667,7 +692,9 @@ def labels():
     """Codes hold only what the thing is, never an address, so they outlive any change of network.
     Without ids it gives the labels on the print sheet."""
     asked = {k: [int(x) for x in request.args.get(k, "").split(",") if x.isdigit()][:500] for k in ("boxes", "parts")}
+    sizes = {}
     if not request.args:
+        sizes = {(r["kind"], r["ref"]): dict(w=r["w"], h=r["h"]) for r in db().execute("SELECT * FROM print_list WHERE w IS NOT NULL")}
         asked = dict(boxes=[i for k, i in waiting() if k == "box"], parts=[i for k, i in waiting() if k == "part"])
     ids = asked.get
     out = []
@@ -678,13 +705,13 @@ def labels():
             inside = [x["name"] for x in db().execute("SELECT name FROM parts WHERE location=? COLLATE NOCASE "
                                                       "AND board_id IS NULL ORDER BY name COLLATE NOCASE", (r["name"],))]
             sub = r["notes"][:60] or ", ".join(inside[:6]) + (f" and {len(inside) - 6} more" if len(inside) > 6 else "")
-            out.append(dict(kind="box", id=i, title=r["name"], sub=sub, code=code, **qr(code)))
+            out.append(dict(kind="box", id=i, title=r["name"], sub=sub, code=code, **qr(code), **sizes.get(("box", i), {})))
     for i in ids("parts"):
         r = db().execute("SELECT * FROM parts WHERE id=?", (i,)).fetchone()
         if r:
             p = part_out(r)
             code = f"DRAWER:PART:{i}:{p['name'][:40]}"
-            out.append(dict(kind="part", id=i, title=p["name"], sub=p["about"], code=code, **qr(code)))
+            out.append(dict(kind="part", id=i, title=p["name"], sub=p["about"], code=code, **qr(code), **sizes.get(("part", i), {})))
     return jsonify(out)
 
 
