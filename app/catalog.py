@@ -78,7 +78,7 @@ slide_switch|Slide switch|switch|slide switch,posuvny prepinac,posuvny vypinac,s
 rocker_switch|Rocker switch|switch|rocker switch,rocker,kolebkov
 rotary_switch|Rotary switch|switch|rotary switch,band switch,otocny prepinac,vlnovy prepinac
 dip_switch|DIP switch|switch|dip switch,dipswitch,sw dip,dip prepinac
-micro_switch|Limit switch|switch|limit switch,microswitch,micro switch,endstop,koncovy spinac,mikrospinac
+micro_switch|Microswitch|switch|limit switch,microswitch,micro switch,endstop,koncovy spinac,mikrospinac
 reed_switch|Reed switch|switch|reed switch,reed,jazyckov
 tilt_switch|Tilt switch|switch|tilt switch,naklonov
 key_switch|Key switch|switch|key switch,klicovy spinac

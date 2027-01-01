@@ -68,6 +68,8 @@ Give each box or drawer a page under Places and print its label. The code holds 
 (for example `DRAWER:BOX:7:drawer 3`), never the server's address, so labels keep working when the address
 changes. Scan them inside Drawer, with the code button next to the search box.
 
+- For a box with several parts, open one of them, tap "QR code", then "+ Add" and tick the others. The label
+  is for the box, so what is in it can change without a new print.
 - In a place, "Scan a part into it" puts the scanned part there.
 - While editing a part, "Scan" next to Place fills in the scanned place.
 - The Android app version 2 scans live. In a browser on plain http, and in version 1, it takes a photo instead,

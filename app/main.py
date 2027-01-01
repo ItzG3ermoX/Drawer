@@ -541,15 +541,33 @@ def del_part(i):
 
 # --- places and labels ------------------------------------------------------
 
+def part_ids(d, key):
+    ids = d.get(key)
+    if ids is None:
+        return None
+    if not isinstance(ids, list) or not all(type(x) is int for x in ids):
+        abort(400)
+    return list(dict.fromkeys(ids))[:500]
+
+
+def put_in(name, ids):
+    """Loose parts get this place. Parts soldered on a board stay where they are."""
+    db().executemany("UPDATE parts SET location=? WHERE id=? AND board_id IS NULL", [(name, i) for i in ids])
+
+
 @app.post("/api/places")
 def add_place():
     d = body()
+    parts = part_ids(d, "parts") or []
     name = str(d.get("name", "")).strip()[:200]
     if not name:
         return fail("Give the place a name, for example: drawer 3")
+    if d.get("fresh") and db().execute("SELECT 1 FROM places WHERE name=?", (name,)).fetchone():
+        return fail(f"There is already a place called {name}. Use another name.")
     with db():
         db().execute("INSERT OR IGNORE INTO places(name,notes,created) VALUES(?,?,?)",
                      (name, str(d.get("notes", ""))[:2000], now()))
+        put_in(db().execute("SELECT name FROM places WHERE name=?", (name,)).fetchone()["name"], parts)
     return state(dict(place=db().execute("SELECT id FROM places WHERE name=?", (name,)).fetchone()["id"]))
 
 
@@ -558,11 +576,16 @@ def edit_place(i):
     d = body()
     r = db().execute("SELECT * FROM places WHERE id=?", (i,)).fetchone() or abort(404)
     name = str(d.get("name", r["name"])).strip()[:200] or r["name"]
+    only, more = part_ids(d, "parts"), part_ids(d, "add") or []
     if db().execute("SELECT 1 FROM places WHERE name=? AND id<>?", (name, i)).fetchone():
         return fail(f"There is already a place called {name}.")
     with db():
         db().execute("UPDATE places SET name=?,notes=? WHERE id=?", (name, str(d.get("notes", r["notes"]))[:2000], i))
-        db().execute("UPDATE parts SET location=? WHERE location=? COLLATE NOCASE", (name, r["name"]))
+        if only is None:
+            db().execute("UPDATE parts SET location=? WHERE location=? COLLATE NOCASE", (name, r["name"]))
+        else:                                             # the whole content of the box was given
+            db().execute("UPDATE parts SET location='' WHERE location=? COLLATE NOCASE", (r["name"],))
+        put_in(name, (only or []) + more)
     return state()
 
 
@@ -591,7 +614,10 @@ def labels():
         r = db().execute("SELECT * FROM places WHERE id=?", (i,)).fetchone()
         if r:
             code = f"DRAWER:BOX:{i}:{r['name'][:40]}"
-            out.append(dict(title=r["name"], sub=r["notes"][:60], code=code, **qr(code)))
+            inside = [x["name"] for x in db().execute("SELECT name FROM parts WHERE location=? COLLATE NOCASE "
+                                                      "AND board_id IS NULL ORDER BY name COLLATE NOCASE", (r["name"],))]
+            sub = r["notes"][:60] or ", ".join(inside[:6]) + (f" and {len(inside) - 6} more" if len(inside) > 6 else "")
+            out.append(dict(title=r["name"], sub=sub, code=code, **qr(code)))
     for i in ids("parts"):
         r = db().execute("SELECT * FROM parts WHERE id=?", (i,)).fetchone()
         if r:

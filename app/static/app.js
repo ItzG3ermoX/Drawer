@@ -212,8 +212,8 @@ function viewPlaces(id) {
   if (b) {
     const ps = S.parts.filter(p => p.place_id === b.id && !p.board_id);
     return `<a class="back" href="#places">All places</a><h1>${esc(b.name)}</h1>${b.notes ? `<p class="meta">${esc(b.notes)}</p>` : ""}
-      <div class="bar"><button class="main" data-do="putscan" data-id="${b.id}">Scan a part into it</button><button class="btn" data-do="putpart" data-id="${b.id}">Put a part here</button><button class="btn" data-do="placenew" data-id="${b.id}">Add new parts</button><a class="btn" href="/labels.html?boxes=${b.id}">Print label</a><button class="btn" data-do="placeedit" data-id="${b.id}">Edit</button></div>
-      ${ps.length ? `<ul class="sheet">${ps.map(p => partRow(p, true)).join("")}</ul>` : `<div class="empty"><h2>Nothing in here yet</h2><p>Scan a part’s label into it, pick a part you already have, or type new ones.</p></div>`}`;
+      <div class="bar"><button class="main" data-do="putscan" data-id="${b.id}">Scan a part into it</button><button class="btn" data-do="putpart" data-id="${b.id}">+ Add</button><button class="btn" data-do="placenew" data-id="${b.id}">Type new parts</button><a class="btn" href="/labels.html?boxes=${b.id}">QR code</a><button class="btn" data-do="placeedit" data-id="${b.id}">Edit</button></div>
+      ${ps.length ? `<ul class="sheet">${ps.map(p => partRow(p, true)).join("")}</ul>` : `<div class="empty"><h2>Nothing in here yet</h2><p>Tap “+ Add” to pick from the parts you have, scan a part’s label into it, or type new ones.</p></div>`}`;
   }
   const lost = S.parts.filter(p => !p.place_id && !p.board_id).length;
   return `<div class="head"><h1>Places</h1><button class="main" data-do="newplace">Add a place</button></div>${S.places.length ? `<ul class="sheet">${S.places.map(b => {
@@ -385,20 +385,60 @@ function partDialog(p) {
     ${p.board_id ? `<p class="hint">Still on ${esc(boardName(p.board_id))}.</p>` : placeField(p.location)}
     ${sheetBlock(p)}
     ${area("notes", "Notes", p.notes, 2)}
-    <div class="bar"><label class="btn small">${p.photo ? "Change photo" : "Add photo"}<input type="file" accept="image/*" data-photo="parts/${p.id}"></label><a class="btn small" href="/labels.html?parts=${p.id}">Print label</a>${p.board_id ? `<button type="button" class="btn small" data-do="loose">Desoldered, move to drawer</button>` : ""}</div>
+    <div class="bar"><label class="btn small">${p.photo ? "Change photo" : "Add photo"}<input type="file" accept="image/*" data-photo="parts/${p.id}"></label>${p.board_id ? `<a class="btn small" href="/labels.html?parts=${p.id}">QR code</a>` : `<button type="button" class="btn small" data-do="qr">QR code</button>`}${p.board_id ? `<button type="button" class="btn small" data-do="loose">Desoldered, move to drawer</button>` : ""}</div>
     ${buttons("Save", "delpart")}`, d => act("PATCH", `/api/parts/${p.id}`, d, "Saved"));
 }
 
 /* ---- picking a part, choosing labels, reading an order ---- */
-function pickPart(title, list, done) {
-  onPick = done;
-  pickBox.innerHTML = `<h2>${title}</h2><input id="tq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="BC547, 100nF, fuse" aria-label="Search parts"><div id="tl"></div><div class="bar"><button class="btn" data-do="unpick">Cancel</button></div>`;
+function pickParts(title, list, done) {
+  const on = new Set();
+  pickBox.innerHTML = `<h2>${title}</h2><input id="tq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search your parts" aria-label="Search your parts"><div id="tl"></div><div class="bar"><button class="main" id="pickdone" disabled>Add</button><button class="btn" data-do="unpick">Cancel</button></div>`;
   const show = () => {
     const words = bare($("#tq").value.replace(/[µμ]/g, "u")).split(/\s+/).filter(Boolean);
-    const hit = list.filter(p => { const h = bare([p.name, p.desc, p.about, T[p.type]?.find].join(" ").replace(/[µμ]/g, "u")), t = h.replace(/\s/g, ""); return words.every(w => h.includes(w) || t.includes(w)); });
-    $("#tl").innerHTML = hit.map(p => `<button class="typerow" data-do="picked" data-t="${p.id}"><span>${esc(p.name)}<span class="meta">${esc([p.about, p.location].filter(Boolean).join(", "))}</span></span></button>`).join("") || `<p class="meta">No part like that.</p>`;
+    const hit = list.filter(p => { const h = bare([p.name, p.desc, p.about, p.location, T[p.type]?.find].join(" ").replace(/[µμ]/g, "u")), t = h.replace(/\s/g, ""); return words.every(w => h.includes(w) || t.includes(w)); });
+    $("#tl").innerHTML = hit.map(p => `<label class="typerow"><input type="checkbox" value="${p.id}"${on.has(p.id) ? " checked" : ""}>${glyph(p)}<span>${esc(p.name)}<span class="meta">${esc([p.about, p.location ? `now in ${p.location}` : ""].filter(Boolean).join(", "))}</span></span></label>`).join("") || `<p class="meta">${list.length ? "No part like that." : "There are no other parts to add."}</p>`;
   };
-  $("#tq").oninput = show; show(); pickBox.showModal(); $("#tq").focus();
+  $("#tl").onchange = e => { const id = +e.target.value; e.target.checked ? on.add(id) : on.delete(id); const b = $("#pickdone"); b.disabled = !on.size; b.textContent = on.size ? `Add ${plural(on.size, "part")}` : "Add"; };
+  $("#tq").oninput = show;
+  $("#pickdone").onclick = () => { pickBox.close(); done([...on]); };
+  show(); pickBox.showModal(); $("#tq").focus();
+}
+
+/* A QR code for one part, or for a box that holds several. */
+let qrJob = null;
+const byId = id => S.parts.find(p => p.id === id);
+function boxName(ids) {
+  const ps = ids.map(byId).filter(Boolean), types = [...new Set(ps.map(typeName))];
+  const names = types.length > 1 || ps.length === 1 ? types : ps.map(p => p.name);
+  const base = names.slice(0, 3).join(" + ").slice(0, 80) + (names.length > 3 ? " and more" : "");
+  let name = base;
+  for (let n = 2; S.places.some(b => b.name.toLowerCase() === name.toLowerCase()); n++) name = `${base} ${n}`;
+  return name;
+}
+function qrStart(p, box) {
+  const inside = box ? S.parts.filter(x => x.place_id === box && !x.board_id).map(x => x.id) : [];
+  qrJob = {part:p.id, home:p.place_id, box, ids:[p.id, ...inside.filter(i => i !== p.id)], name:box ? placeName(box) : ""};
+  qrDraw();
+}
+function qrDraw() {
+  const j = qrJob, many = j.box || j.ids.length > 1;
+  dlg.innerHTML = `<form><h2 tabindex="-1" autofocus>QR code</h2>
+    ${j.home ? `<label class="f">Label for<select id="qrbox"><option value="${j.home}"${j.box ? " selected" : ""}>${esc(placeName(j.home))}, where it is now</option><option value="">${j.ids.length > 1 && !j.box ? "A new box" : "This part, or a new box"}</option></select></label>` : ""}
+    <div class="f">${many ? "In this box" : "On this label"}<ul class="sheet inbox">${j.ids.map(byId).filter(Boolean).map(p => `<li>${glyph(p)}<div class="body"><span class="name">${esc(p.name)}</span>${p.location && p.place_id !== j.box ? `<span class="meta">Moves here from ${esc(p.location)}</span>` : ""}</div>${j.ids.length > 1 ? `<button type="button" class="btn small" data-do="qrdrop" data-id="${p.id}" aria-label="Take out ${esc(p.name)}">×</button>` : ""}</li>`).join("")}</ul>
+    <button type="button" class="btn" data-do="qradd">+ Add</button></div>
+    ${many ? `<label class="f">Name on the label<input name="name" required maxlength="100" value="${esc(j.name || boxName(j.ids))}"></label><p class="hint">Scanning it opens this box. You can add or remove parts later without printing it again.</p>` : `<p class="hint">Scanning it opens this part. Tap “+ Add” if the box holds more than this.</p>`}
+    <div class="bar"><button class="main">Make QR code</button><button type="button" class="btn" data-do="close">Cancel</button></div></form>`;
+  if (!dlg.open) dlg.showModal();
+  const sel = $("#qrbox"), name = dlg.querySelector("[name=name]");
+  if (sel) sel.onchange = () => qrStart(byId(j.part), +sel.value || null);
+  if (name) name.oninput = () => j.name = name.value;
+  dlg.querySelector("form").onsubmit = async e => {
+    e.preventDefault();
+    if (!many) { dlg.close(); location.href = `/labels.html?parts=${j.ids[0]}`; return; }
+    const d = {name:name.value.trim(), parts:j.ids};
+    const r = j.box ? await act("PATCH", `/api/places/${j.box}`, d) : await act("POST", "/api/places", {...d, fresh:true});
+    if (r) { dlg.close(); location.hash = `places/${j.box || r.place}`; location.href = `/labels.html?boxes=${j.box || r.place}`; }
+  };
 }
 function labelDialog() {
   const box = (n, v, t, on) => `<label class="check"><input type="checkbox" name="${n}" value="${v}"${on ? " checked" : ""}>${esc(t)}</label>`;
@@ -542,7 +582,10 @@ const actions = {
   placeedit: el => { const b = cur = S.places.find(x => x.id === +el.dataset.id); ask(`<h2>Edit place</h2><label class="f">Name<input name="name" required value="${esc(b.name)}"><p class="hint">A printed label keeps working after a new name.</p></label>${area("notes", "Notes", b.notes, 2)}${buttons("Save", "delplace")}`, d => act("PATCH", `/api/places/${b.id}`, d, "Saved")); },
   delplace: async () => { if (confirm(`Delete ${cur.name}? Its parts stay, without a place.`) && await act("DELETE", `/api/places/${cur.id}`, null, "Deleted")) { dlg.close(); location.hash = "places"; } },
   placenew: b => ask(`<h2>Add new parts to ${esc(placeName(+b.dataset.id))}</h2>${area("text", "Parts", "", 9, "One part per line, <code>x5</code> for the count.")}${buttons("Add parts")}`, d => act("POST", "/api/parts", {...d, location:placeName(+b.dataset.id)}, "Parts added")),
-  putpart: b => { const id = +b.dataset.id; pickPart(`Put a part in ${esc(placeName(id))}`, S.parts.filter(p => !p.board_id && p.place_id !== id), t => { const p = S.parts.find(x => x.id === +t); act("PATCH", `/api/parts/${p.id}`, {location:placeName(id)}, `${p.name} is now in ${placeName(id)}`); }); },
+  putpart: b => { const id = +b.dataset.id; pickParts(`Add to ${esc(placeName(id))}`, S.parts.filter(p => !p.board_id && p.place_id !== id), ids => act("PATCH", `/api/places/${id}`, {add:ids}, `${plural(ids.length, "part")} added to ${placeName(id)}`)); },
+  qr: () => qrStart(byId(cur.id), cur.place_id || null),
+  qradd: () => pickParts("Add to this box", S.parts.filter(p => !p.board_id && !qrJob.ids.includes(p.id)), ids => { qrJob.ids.push(...ids); qrDraw(); }),
+  qrdrop: b => { qrJob.ids = qrJob.ids.filter(i => i !== +b.dataset.id); qrDraw(); },
   putscan: b => startScan({place:+b.dataset.id}),
   scanplace: () => startScan({field:true}),
   sheetfind: () => getSheet({}, "Looking for the datasheet. This can take up to 40 seconds"),

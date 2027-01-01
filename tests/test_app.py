@@ -248,3 +248,25 @@ def test_order_counts_up_the_same_part(c):
     assert s["merged"] == 1 and sorted((p["name"], p["qty"]) for p in s["parts"]) == [("10 kΩ", 5), ("10 kΩ", 50), ("BC547C", 13)]
     add(c, "BC547C hFE 507 x1")
     assert len(ok(c.get("/api/state"))["parts"]) == 4
+
+
+def test_box_with_several_parts(c):
+    s = add(c, "R19A rocker switch x2\ntactile button 12x12 THT x4 @old tin\nLF-10-02 microswitch x2\nmouse microswitch x6")
+    i = {p["name"].split()[0]: p["id"] for p in s["parts"]}
+    s = ok(c.post("/api/places", json=dict(name="Rocker + Push", parts=[i["R19A"], i["tactile"]], fresh=True)))
+    box = s["place"]
+    inside = lambda s: {p["name"].split()[0] for p in s["parts"] if p["place_id"] == box}
+    assert inside(s) == {"R19A", "tactile"}
+    lab = ok(c.get(f"/api/labels?boxes={box}"))[0]
+    assert lab["code"] == f"DRAWER:BOX:{box}:Rocker + Push" and lab["sub"] == "R19A rocker switch, tactile button 12x12 THT"
+    assert c.post("/api/places", json=dict(name="rocker + push", parts=[i["mouse"]], fresh=True)).status_code == 400
+    assert inside(ok(c.patch(f"/api/places/{box}", json=dict(add=[i["mouse"]])))) == {"R19A", "tactile", "mouse"}
+    s = ok(c.patch(f"/api/places/{box}", json=dict(name="Switches", parts=[i["R19A"], i["LF-10-02"]])))
+    assert inside(s) == {"R19A", "LF-10-02"}
+    assert {p["name"].split()[0]: p["location"] for p in s["parts"]}["mouse"] == ""
+    assert ok(c.get(f"/api/labels?boxes={box}"))[0]["code"].startswith(f"DRAWER:BOX:{box}:")      # the old print still opens it
+    assert c.patch(f"/api/places/{box}", json=dict(parts="x")).status_code == 400
+    b = ok(c.post("/api/boards", json=dict(name="TV", parts="TDA4555")))
+    chip = next(p for p in b["parts"] if p["name"] == "TDA4555")
+    s = ok(c.patch(f"/api/places/{box}", json=dict(add=[chip["id"]])))
+    assert next(p for p in s["parts"] if p["id"] == chip["id"])["location"] == ""
