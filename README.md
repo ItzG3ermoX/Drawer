@@ -12,7 +12,7 @@ Parts inventory for your electronics drawers, on your own server, with an Androi
 
 ## Run it at home
 
-Get the code with `git clone`, or download it as a zip and unpack it.
+Get the code with `git clone https://github.com/ItzG3ermoX/drawer.git`, or download it as a zip and unpack it.
 
 **Windows:** double-click `start-windows.bat`. Python 3.10 or newer is needed. If Windows
 asks about the firewall, allow private networks, or the phone cannot connect.
@@ -120,3 +120,8 @@ database, without photos.
 
     docker compose up -d --build
     pip install -r requirements.txt pytest && python -m pytest tests
+
+## License
+
+MIT, see [LICENSE](LICENSE). The fonts and the two QR code libraries keep their own licences, listed in
+[THIRD-PARTY.txt](THIRD-PARTY.txt).

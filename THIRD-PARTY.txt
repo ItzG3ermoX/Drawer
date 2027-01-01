@@ -1,3 +1,8 @@
-jsQR 1.4.0 (app/static/jsQR.js) and ZXing core 3.4.1 (android/libs) are used under the Apache License 2.0.
+Drawer itself is under the MIT License, see LICENSE. These parts are by others and keep their own licences:
+
+jsQR 1.4.0 (app/static/jsQR.js) and ZXing core 3.4.1 (android/libs, and inside drawer.apk): Apache License 2.0,
+see licenses/Apache-2.0.txt
 https://github.com/cozmo/jsQR  https://github.com/zxing/zxing
-The Barlow fonts are used under the SIL Open Font License 1.1.
+
+The Barlow fonts (app/static/fonts, android/assets/fonts): SIL Open Font License 1.1, see licenses/OFL-1.1-Barlow.txt
+https://github.com/jpt/barlow
