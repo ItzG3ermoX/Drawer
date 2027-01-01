@@ -1,0 +1,12 @@
+services:
+  drawer:
+    build: .
+    container_name: drawer
+    restart: unless-stopped
+    ports:
+      - "8095:8095"
+    environment:
+      PASSWORD: ${PASSWORD:-}
+      TZ: Europe/Prague
+    volumes:
+      - ./data:/data

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cabinet">#1c4c84</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#1c4c84</item>
+        <item name="android:colorAccent">#1c4c84</item>
+        <item name="android:statusBarColor">#1c4c84</item>
+        <item name="android:navigationBarColor">#1c4c84</item>
+        <item name="android:windowBackground">@color/steel</item>
+    </style>
+    <color name="steel">#e3e8ed</color>
+</resources>

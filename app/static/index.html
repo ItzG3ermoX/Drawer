@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c4c84"><title>Drawer</title>
+<link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.json"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="wrap">
+  <nav aria-label="Main">
+    <a href="#parts" data-tab="parts">Parts</a><a href="#places" data-tab="places">Places</a><a href="#boards" data-tab="boards">Boards</a>
+    <a href="#projects" data-tab="projects">Projects</a><a href="#shopping" data-tab="shopping">Shopping</a>
+  </nav>
+  <form id="entry" autocomplete="off">
+    <input id="q" type="text" enterkeyhint="done" autocapitalize="off" spellcheck="false"
+      placeholder="Find or add a part" aria-label="Find or add a part">
+    <label class="cam" id="scanbtn" title="Scan a label"><input id="qrcam" type="file" accept="image/*" capture="environment">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM18 18h2v2h-2zM18 14h2M14 19.500h2"/></svg><span class="sr">Scan a label</span></label>
+    <label class="cam" title="Read a marking from a photo"><input id="cam" type="file" accept="image/*" capture="environment">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v12H4z"/><circle cx="12" cy="13" r="3.6"/></svg><span class="sr">Read a marking from a photo</span></label>
+  </form>
+</div></header>
+<div id="preview" class="wrap" aria-live="polite"></div>
+<main id="view" class="wrap" tabindex="-1"></main>
+<dialog id="dlg"></dialog><dialog id="pick"></dialog><div id="toast" role="status"></div>
+<script src="/jsQR.js"></script><script src="/app.js"></script></body></html>

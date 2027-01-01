@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="my.germox.drawer"
+    android:versionCode="2" android:versionName="2.0">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <!-- Cleartext is on because a home server is usually plain http. -->
+    <application android:label="Drawer" android:icon="@mipmap/icon" android:theme="@style/App"
+        android:allowBackup="false" android:usesCleartextTraffic="true">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".ScanActivity" android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:screenOrientation="portrait"/>
+        <provider android:name=".ShotProvider" android:authorities="my.germox.drawer.shot"
+            android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>

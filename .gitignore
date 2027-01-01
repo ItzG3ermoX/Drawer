@@ -1,0 +1,10 @@
+data/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+android/build/
+android/drawer.keystore
+android/keystore.pass
+*.keystore
+*.db

@@ -1,0 +1,14 @@
+@font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-latin-600-normal.woff2)}
+@font-face{font-family:BarlowSC;font-weight:600;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2)}
+:root{color-scheme:light dark;--steel:#e3e8ed;--sheet:#fff;--ink:#17222e;--soft:#526170;--cabinet:#1c4c84;--miss:#b02a24;--metal:#9aa6b2}
+@media (prefers-color-scheme:dark){:root{--steel:#10181f;--sheet:#19232d;--ink:#e8eef4;--soft:#a2b0bd;--cabinet:#173d6a;--miss:#f58b83;--metal:#8a97a4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--steel);color:var(--ink);font:400 17px/1.45 Barlow,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px}
+form{background:var(--sheet);border-radius:6px;padding:28px;width:100%;max-width:380px;display:grid;gap:10px}
+h1{font:600 28px/1.2 BarlowSC,sans-serif;margin:0}
+p{margin:0}#msg:empty{display:none}#msg{color:var(--miss)}#msg.busy{color:var(--soft)}
+label{font-weight:600}.hint{color:var(--soft);font-size:15.5px}
+input,button{font:inherit;color:inherit;min-height:48px;border-radius:4px;border:1px solid var(--metal);background:var(--sheet);padding:10px 12px;width:100%}
+button{font-weight:600}.main{background:var(--cabinet);border-color:var(--cabinet);color:#fff}
+button:disabled{opacity:.55}:focus-visible{outline:3px solid #e59a1c;outline-offset:2px}

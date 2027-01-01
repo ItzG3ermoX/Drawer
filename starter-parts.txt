@@ -1,0 +1,28 @@
+# An example list. Add counts (x5) and places (@drawer 2), then paste it
+# into "Add a whole list" on the Parts page.
+BC547B hFE 338
+BC547C hFE 507
+BC337 hFE 196
+BC327
+BC557
+2N3904
+2N2222A
+D636R
+D1458
+1uF ceramic
+4.7uF electrolytic
+3.3uF electrolytic
+12.000 MHz crystal
+8.867238 MHz crystal
+Tuning capacitor 4-gang AM/FM, C1 38pF C2 43pF C3 162pF C4 160pF
+Ferrite rod, windings 33R + 6R and 16R + 2.4R
+Piezo disc
+SRX887 V2.0 receiver module 433 MHz
+STX882 transmitter module 433 MHz
+UV1315 Philips TV tuner
+[Bekoteknik 50S 187 colour decoder]
+TDA4555
+TDA4565
+[Board with TDA4445B]
+TDA4445B
+CXA1691BA

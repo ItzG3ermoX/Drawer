@@ -1,0 +1,9 @@
+app/__pycache__
+data
+tests
+.env
+.venv
+android
+docs
+.git
+.github
