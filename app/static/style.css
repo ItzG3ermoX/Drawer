@@ -105,6 +105,9 @@ label.typerow input{width:24px;height:24px;flex:none;accent-color:var(--cabinet)
 label.typerow>span{min-width:0;overflow-wrap:anywhere}
 .inbox{background:none;border:1px solid var(--line);margin:6px 0 10px;font-weight:400}
 .inbox .name{font-size:18px}
+#waiting{position:absolute;top:-6px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#f2b544;color:#17222e;font:600 14px/22px BarlowSC,sans-serif;text-align:center;padding:0 5px}
+#waiting[hidden]{display:none}
+@media (max-width:420px){#entry{gap:7px}.cam{width:46px;height:50px}.cam svg{width:26px}#entry input[type=text]{padding:0 10px;font-size:17px}}
 dialog::backdrop{background:rgba(8,16,26,.6)}
 dialog label.f{display:block;margin-top:14px;font-weight:600}
 dialog label.f input,dialog label.f textarea,dialog label.f select,.login input{display:block;width:100%;margin-top:4px;border:1px solid var(--metal);border-radius:4px;background:var(--sheet);padding:10px 12px;font-weight:400;min-height:46px}

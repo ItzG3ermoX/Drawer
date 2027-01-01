@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS lines(
 CREATE TABLE IF NOT EXISTS places(
   id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, notes TEXT NOT NULL DEFAULT '',
   created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS print_list(
+  kind TEXT NOT NULL, ref INTEGER NOT NULL, added TEXT NOT NULL, PRIMARY KEY(kind, ref));
 CREATE TABLE IF NOT EXISTS sheets(
   key TEXT PRIMARY KEY, file TEXT NOT NULL, source TEXT NOT NULL DEFAULT '', created TEXT NOT NULL);
 """
@@ -340,7 +342,7 @@ def state(extra=None):
     shared, _ = engine.cover([ln for group in reversed(open_lines) for ln in group], parts)
     out = dict(parts=parts, projects=projects, shopping=shopping(shared), places=places,
                boards=[dict(r) for r in db().execute("SELECT * FROM boards ORDER BY id DESC")],
-               locked=bool(PASSWORD))
+               labels=len(waiting()), locked=bool(PASSWORD))
     out.update(extra or {})
     return jsonify(out)
 
@@ -541,6 +543,7 @@ def del_part(i):
     drop_sheet(f"#{i}")
     with db():
         db().execute("DELETE FROM parts WHERE id=?", (i,))
+        db().execute("DELETE FROM print_list WHERE kind='part' AND ref=?", (i,))
     drop_photo(r["photo"])
     return state()
 
@@ -601,6 +604,7 @@ def del_place(i):
     with db():
         db().execute("UPDATE parts SET location='' WHERE location=? COLLATE NOCASE", (r["name"],))
         db().execute("DELETE FROM places WHERE id=?", (i,))
+        db().execute("DELETE FROM print_list WHERE kind='box' AND ref=?", (i,))
     return state()
 
 
@@ -611,10 +615,41 @@ def qr(text):
     return dict(size=len(code.matrix), path=path)
 
 
+def waiting():
+    """Labels on the print sheet, oldest first, without things deleted since."""
+    return [(r["kind"], r["ref"]) for r in db().execute(
+        "SELECT kind, ref FROM print_list WHERE (kind='box' AND ref IN (SELECT id FROM places)) "
+        "OR (kind='part' AND ref IN (SELECT id FROM parts)) ORDER BY added, rowid")]
+
+
+@app.post("/api/print-list")
+def add_labels():
+    d = body()
+    want = [("box", i) for i in part_ids(d, "boxes") or []] + [("part", i) for i in part_ids(d, "parts") or []]
+    before = len(waiting())
+    with db():
+        db().executemany("INSERT OR IGNORE INTO print_list(kind,ref,added) VALUES(?,?,?)", [(*w, now()) for w in want])
+    return state(dict(new=len(waiting()) - before))
+
+
+@app.delete("/api/print-list")
+def remove_labels():
+    """Takes off only the labels named, so one added meanwhile on the phone stays."""
+    d = body()
+    gone = [("box", i) for i in part_ids(d, "boxes") or []] + [("part", i) for i in part_ids(d, "parts") or []]
+    with db():
+        db().executemany("DELETE FROM print_list WHERE kind=? AND ref=?", gone)
+    return jsonify(left=len(waiting()))
+
+
 @app.get("/api/labels")
 def labels():
-    """Codes hold only what the thing is, never an address, so they outlive any change of network."""
-    ids = lambda k: [int(x) for x in request.args.get(k, "").split(",") if x.isdigit()][:500]
+    """Codes hold only what the thing is, never an address, so they outlive any change of network.
+    Without ids it gives the labels on the print sheet."""
+    asked = {k: [int(x) for x in request.args.get(k, "").split(",") if x.isdigit()][:500] for k in ("boxes", "parts")}
+    if not request.args:
+        asked = dict(boxes=[i for k, i in waiting() if k == "box"], parts=[i for k, i in waiting() if k == "part"])
+    ids = asked.get
     out = []
     for i in ids("boxes"):
         r = db().execute("SELECT * FROM places WHERE id=?", (i,)).fetchone()
@@ -623,13 +658,13 @@ def labels():
             inside = [x["name"] for x in db().execute("SELECT name FROM parts WHERE location=? COLLATE NOCASE "
                                                       "AND board_id IS NULL ORDER BY name COLLATE NOCASE", (r["name"],))]
             sub = r["notes"][:60] or ", ".join(inside[:6]) + (f" and {len(inside) - 6} more" if len(inside) > 6 else "")
-            out.append(dict(title=r["name"], sub=sub, code=code, **qr(code)))
+            out.append(dict(kind="box", id=i, title=r["name"], sub=sub, code=code, **qr(code)))
     for i in ids("parts"):
         r = db().execute("SELECT * FROM parts WHERE id=?", (i,)).fetchone()
         if r:
             p = part_out(r)
             code = f"DRAWER:PART:{i}:{p['name'][:40]}"
-            out.append(dict(title=p["name"], sub=p["about"], code=code, **qr(code)))
+            out.append(dict(kind="part", id=i, title=p["name"], sub=p["about"], code=code, **qr(code)))
     return jsonify(out)
 
 

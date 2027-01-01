@@ -14,6 +14,8 @@
       placeholder="Find or add a part" aria-label="Find or add a part">
     <label class="cam" id="scanbtn" title="Scan a label"><input id="qrcam" type="file" accept="image/*" capture="environment">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM18 18h2v2h-2zM18 14h2M14 19.500h2"/></svg><span class="sr">Scan a label</span></label>
+    <a class="cam" id="sheetbtn" href="/labels.html" title="Labels to print">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 13h10v8H7z"/></svg><b id="waiting" hidden></b><span class="sr">Labels to print</span></a>
     <label class="cam" title="Read a marking from a photo"><input id="cam" type="file" accept="image/*" capture="environment">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v12H4z"/><circle cx="12" cy="13" r="3.6"/></svg><span class="sr">Read a marking from a photo</span></label>
   </form>

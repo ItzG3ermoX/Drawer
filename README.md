@@ -68,6 +68,8 @@ Give each box or drawer a page under Places and print its label. The code holds 
 (for example `DRAWER:BOX:7:drawer 3`), never the server's address, so labels keep working when the address
 changes. Scan them inside Drawer, with the code button next to the search box.
 
+- "Add to print sheet" collects labels on one A4. The printer button at the top shows how many are waiting.
+  The sheet is kept on the server, so you can add labels on the phone and print them from a computer.
 - For a box with several parts, open one of them, tap "QR code", then "+ Add" and tick the others. The label
   is for the box, so what is in it can change without a new print.
 - In a place, "Scan a part into it" puts the scanned part there.

@@ -212,7 +212,7 @@ function viewPlaces(id) {
   if (b) {
     const ps = S.parts.filter(p => p.place_id === b.id && !p.board_id);
     return `<a class="back" href="#places">All places</a><h1>${esc(b.name)}</h1>${b.notes ? `<p class="meta">${esc(b.notes)}</p>` : ""}
-      <div class="bar"><button class="main" data-do="putscan" data-id="${b.id}">Scan a part into it</button><button class="btn" data-do="putpart" data-id="${b.id}">+ Add</button><button class="btn" data-do="placenew" data-id="${b.id}">Type new parts</button><a class="btn" href="/labels.html?boxes=${b.id}">QR code</a><button class="btn" data-do="placeedit" data-id="${b.id}">Edit</button></div>
+      <div class="bar"><button class="main" data-do="putscan" data-id="${b.id}">Scan a part into it</button><button class="btn" data-do="putpart" data-id="${b.id}">+ Add</button><button class="btn" data-do="placenew" data-id="${b.id}">Type new parts</button><button class="btn" data-do="qrplace" data-id="${b.id}">QR code</button><button class="btn" data-do="placeedit" data-id="${b.id}">Edit</button></div>
       ${ps.length ? `<ul class="sheet">${ps.map(p => partRow(p, true)).join("")}</ul>` : `<div class="empty"><h2>Nothing in here yet</h2><p>Tap “+ Add” to pick from the parts you have, scan a part’s label into it, or type new ones.</p></div>`}`;
   }
   const lost = S.parts.filter(p => !p.place_id && !p.board_id).length;
@@ -221,7 +221,7 @@ function viewPlaces(id) {
     return `<li><a class="open" href="#places/${b.id}"><span class="name">${esc(b.name)}</span><span class="meta">${n.length ? esc(n.slice(0, 5).map(p => p.name).join(", ")) + (n.length > 5 ? ` and ${n.length - 5} more` : "") : "Empty"}</span></a></li>`;
   }).join("")}</ul>` : `<div class="empty"><h2>No places yet</h2><p>Add your boxes and drawers, then print a label for each. Scan a label in this app to see what is inside or to put something away.</p></div>`}
     ${lost ? `<p class="meta">${plural(lost, "part")} without a place.</p>` : ""}
-    ${S.places.length ? `<div class="bar"><button class="btn" data-do="labels">Print labels</button></div>` : ""}`;
+    ${S.places.length ? `<div class="bar"><button class="btn" data-do="labels">Make labels for places</button></div>` : ""}`;
 }
 
 /* ---- scanning labels ---- */
@@ -385,7 +385,7 @@ function partDialog(p) {
     ${p.board_id ? `<p class="hint">Still on ${esc(boardName(p.board_id))}.</p>` : placeField(p.location)}
     ${sheetBlock(p)}
     ${area("notes", "Notes", p.notes, 2)}
-    <div class="bar"><label class="btn small">${p.photo ? "Change photo" : "Add photo"}<input type="file" accept="image/*" data-photo="parts/${p.id}"></label>${p.board_id ? `<a class="btn small" href="/labels.html?parts=${p.id}">QR code</a>` : `<button type="button" class="btn small" data-do="qr">QR code</button>`}${p.board_id ? `<button type="button" class="btn small" data-do="loose">Desoldered, move to drawer</button>` : ""}</div>
+    <div class="bar"><label class="btn small">${p.photo ? "Change photo" : "Add photo"}<input type="file" accept="image/*" data-photo="parts/${p.id}"></label><button type="button" class="btn small" data-do="qr">QR code</button>${p.board_id ? `<button type="button" class="btn small" data-do="loose">Desoldered, move to drawer</button>` : ""}</div>
     ${buttons("Save", "delpart")}`, d => act("PATCH", `/api/parts/${p.id}`, d, "Saved"));
 }
 
@@ -417,7 +417,7 @@ function boxName(ids) {
 }
 function qrStart(p, box) {
   const inside = box ? S.parts.filter(x => x.place_id === box && !x.board_id).map(x => x.id) : [];
-  qrJob = {part:p.id, home:p.place_id, box, ids:[p.id, ...inside.filter(i => i !== p.id)], name:box ? placeName(box) : ""};
+  qrJob = {part:p?.id, solo:!!p?.board_id, home:p && !p.board_id && p.place_id, box, ids:[...(p ? [p.id] : []), ...inside.filter(i => i !== p?.id)], name:box ? placeName(box) : ""};
   qrDraw();
 }
 function qrDraw() {
@@ -425,31 +425,38 @@ function qrDraw() {
   dlg.innerHTML = `<form><h2 tabindex="-1" autofocus>QR code</h2>
     ${j.home ? `<label class="f">Label for<select id="qrbox"><option value="${j.home}"${j.box ? " selected" : ""}>${esc(placeName(j.home))}, where it is now</option><option value="">${j.ids.length > 1 && !j.box ? "A new box" : "This part, or a new box"}</option></select></label>` : ""}
     <div class="f">${many ? "In this box" : "On this label"}<ul class="sheet inbox">${j.ids.map(byId).filter(Boolean).map(p => `<li>${glyph(p)}<div class="body"><span class="name">${esc(p.name)}</span>${p.location && p.place_id !== j.box ? `<span class="meta">Moves here from ${esc(p.location)}</span>` : ""}</div>${j.ids.length > 1 ? `<button type="button" class="btn small" data-do="qrdrop" data-id="${p.id}" aria-label="Take out ${esc(p.name)}">×</button>` : ""}</li>`).join("")}</ul>
-    <button type="button" class="btn" data-do="qradd">+ Add</button></div>
-    ${many ? `<label class="f">Name on the label<input name="name" required maxlength="100" value="${esc(j.name || boxName(j.ids))}"></label><p class="hint">Scanning it opens this box. You can add or remove parts later without printing it again.</p>` : `<p class="hint">Scanning it opens this part. Tap “+ Add” if the box holds more than this.</p>`}
-    <div class="bar"><button class="main">Make QR code</button><button type="button" class="btn" data-do="close">Cancel</button></div></form>`;
+    ${j.solo ? "" : `<button type="button" class="btn" data-do="qradd">+ Add</button>`}</div>
+    ${many ? `<label class="f">Name on the label<input name="name" required maxlength="100" value="${esc(j.name || boxName(j.ids))}"></label><p class="hint">Scanning it opens this box. You can add or remove parts later without printing it again.</p>` : `<p class="hint">Scanning it opens this part.${j.solo ? "" : " Tap “+ Add” if the box holds more than this."}</p>`}
+    <div class="bar"><button class="main" name="go" value="sheet">Add to print sheet</button><button class="btn" name="go" value="now">Print only this</button><button type="button" class="btn" data-do="close">Cancel</button></div></form>`;
   if (!dlg.open) dlg.showModal();
   const sel = $("#qrbox"), name = dlg.querySelector("[name=name]");
   if (sel) sel.onchange = () => qrStart(byId(j.part), +sel.value || null);
   if (name) name.oninput = () => j.name = name.value;
   dlg.querySelector("form").onsubmit = async e => {
     e.preventDefault();
-    if (!many) { dlg.close(); location.href = `/labels.html?parts=${j.ids[0]}`; return; }
-    const d = {name:name.value.trim(), parts:j.ids};
-    const r = j.box ? await act("PATCH", `/api/places/${j.box}`, d) : await act("POST", "/api/places", {...d, fresh:true});
-    if (r) { dlg.close(); location.hash = `places/${j.box || r.place}`; location.href = `/labels.html?boxes=${j.box || r.place}`; }
+    const now = e.submitter?.value === "now";
+    let what = {parts:[j.ids[0]]};
+    if (many) {
+      const d = {name:name.value.trim(), parts:j.ids};
+      const r = j.box ? await act("PATCH", `/api/places/${j.box}`, d) : await act("POST", "/api/places", {...d, fresh:true});
+      if (!r) return;
+      what = {boxes:[j.box || r.place]};
+    }
+    if (now) { dlg.close(); if (many) location.hash = `places/${what.boxes[0]}`; location.href = `/labels.html?${many ? "boxes" : "parts"}=${(what.boxes || what.parts)[0]}`; }
+    else if (await toSheet(what)) dlg.close();
   };
 }
+const toSheet = what => act("POST", "/api/print-list", what, j => (j.new ? `${plural(j.new, "label")} added. ` : "Already on the print sheet. ") + `${plural(j.labels, "label")} waiting to be printed`);
 function labelDialog() {
   const box = (n, v, t, on) => `<label class="check"><input type="checkbox" name="${n}" value="${v}"${on ? " checked" : ""}>${esc(t)}</label>`;
-  dlg.innerHTML = `<form><h2>Print labels</h2><p class="hint">Each label holds only the place itself, not the server’s address, so it keeps working if the address changes.</p>
+  dlg.innerHTML = `<form><h2>Labels</h2><p class="hint">Each label holds only the place itself, not the server’s address, so it keeps working if the address changes.</p>
     ${S.places.map(p => box("b", p.id, p.name, true)).join("")}<label class="check"><input type="checkbox" name="parts">Also a label for every part in these places</label>
-    <div class="bar"><button class="main">Make labels</button><button type="button" class="btn" data-do="close">Cancel</button></div></form>`;
+    <div class="bar"><button class="main">Add to print sheet</button><button type="button" class="btn" data-do="close">Cancel</button></div></form>`;
   dlg.showModal();
-  dlg.querySelector("form").onsubmit = e => {
+  dlg.querySelector("form").onsubmit = async e => {
     e.preventDefault(); const f = new FormData(e.target), b = f.getAll("b").map(Number);
     if (!b.length) return toast("Tick at least one place");
-    location.href = `/labels.html?boxes=${b.join(",")}` + (f.get("parts") ? `&parts=${S.parts.filter(p => b.includes(p.place_id)).map(p => p.id).join(",")}` : "");
+    if (await toSheet({boxes:b, parts:f.get("parts") ? S.parts.filter(p => b.includes(p.place_id)).map(p => p.id) : []})) dlg.close();
   };
 }
 function orderDialog() {
@@ -584,7 +591,8 @@ const actions = {
   delplace: async () => { if (confirm(`Delete ${cur.name}? Its parts stay, without a place.`) && await act("DELETE", `/api/places/${cur.id}`, null, "Deleted")) { dlg.close(); location.hash = "places"; } },
   placenew: b => ask(`<h2>Add new parts to ${esc(placeName(+b.dataset.id))}</h2>${area("text", "Parts", "", 9, "One part per line, <code>x5</code> for the count.")}${buttons("Add parts")}`, d => act("POST", "/api/parts", {...d, location:placeName(+b.dataset.id)}, "Parts added")),
   putpart: b => { const id = +b.dataset.id; pickParts(`Add to ${esc(placeName(id))}`, S.parts.filter(p => !p.board_id && p.place_id !== id), ids => act("PATCH", `/api/places/${id}`, {add:ids}, `${plural(ids.length, "part")} added to ${placeName(id)}`)); },
-  qr: () => qrStart(byId(cur.id), cur.place_id || null),
+  qr: () => qrStart(byId(cur.id), cur.board_id ? null : cur.place_id || null),
+  qrplace: b => qrStart(null, +b.dataset.id),
   qradd: () => pickParts("Add to this box", S.parts.filter(p => !p.board_id && !qrJob.ids.includes(p.id)), ids => { qrJob.ids.push(...ids); qrDraw(); }),
   qrdrop: b => { qrJob.ids = qrJob.ids.filter(i => i !== +b.dataset.id); qrDraw(); },
   putscan: b => startScan({place:+b.dataset.id}),
@@ -673,6 +681,7 @@ function draw() {
   const t = tab(), id = +location.hash.split("/")[1] || 0;
   $("#view").innerHTML = {parts:viewParts, places:viewPlaces, boards:viewBoards, projects:viewProjects, shopping:viewShopping}[t](id);
   $("#preview").hidden = t !== "parts";
+  $("#waiting").hidden = !S.labels; $("#waiting").textContent = S.labels || "";
   document.querySelectorAll("nav a").forEach(a => a.dataset.tab === t ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
 addEventListener("hashchange", () => { draw(); scrollTo(0, 0); });

@@ -270,3 +270,20 @@ def test_box_with_several_parts(c):
     chip = next(p for p in b["parts"] if p["name"] == "TDA4555")
     s = ok(c.patch(f"/api/places/{box}", json=dict(add=[chip["id"]])))
     assert next(p for p in s["parts"] if p["id"] == chip["id"])["location"] == ""
+
+
+def test_print_sheet(c):
+    s = add(c, "BC547C x3\n1k x5 @drawer 1")
+    p, box = {x["name"]: x["id"] for x in s["parts"]}, s["places"][0]["id"]
+    assert s["labels"] == 0 and ok(c.get("/api/labels")) == []
+    s = ok(c.post("/api/print-list", json=dict(boxes=[box], parts=[p["BC547C"]])))
+    assert (s["labels"], s["new"]) == (2, 2)
+    s = ok(c.post("/api/print-list", json=dict(parts=[p["BC547C"], 999])))
+    assert (s["labels"], s["new"]) == (2, 0)
+    assert [(x["kind"], x["title"]) for x in ok(c.get("/api/labels"))] == [("box", "drawer 1"), ("part", "BC547C")]
+    assert len(ok(c.get(f"/api/labels?parts={p['1 kΩ']}"))) == 1                   # one label on its own leaves the sheet alone
+    ok(c.post("/api/print-list", json=dict(parts=[p["1 kΩ"]])))
+    assert ok(c.delete("/api/print-list", json=dict(boxes=[box], parts=[p["BC547C"]])))["left"] == 1     # added meanwhile, stays
+    ok(c.delete(f"/api/parts/{p['1 kΩ']}"))
+    assert ok(c.get("/api/state"))["labels"] == 0
+    assert c.post("/api/print-list", json=dict(parts=["x"])).status_code == 400
