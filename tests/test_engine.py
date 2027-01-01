@@ -179,3 +179,19 @@ def test_types_in_projects():
     assert typed("D1", "LED", "Device:LED", "red LED 5mm x3") == "sub"
     assert typed("RV1", "10k", "Device:R_Potentiometer", "potentiometer 10k") == "have"
     assert typed("T1", "Transformer_1P_1S", "Device:Transformer_1P_1S", "transformer 230V/12V") == "sub"
+
+
+@pytest.mark.parametrize("text,name,value", [
+    ("680k (670k) x27 @box", "680 k\u03a9 (670 k\u03a9)", 680e3),
+    ("680k(670k) x27 @box", "680 k\u03a9 (670 k\u03a9)", 680e3),
+    ("5,1k (5k\u03a9)", "5.1 k\u03a9 (5 k\u03a9)", 5100),
+    ("330R (0.32k)", "330 \u03a9 (320 \u03a9)", 330),
+    ("100n (90n)", "100 nF (90 nF)", 1e-7),
+    ("10k (10k)", "10 k\u03a9", 10e3),
+    ("10k (0603)", "10 k\u03a9", 10e3),
+    ("10k (1%)", "10 k\u03a9", 10e3),
+    ("10k (old)", "10 k\u03a9", 10e3),
+])
+def test_marked_with_another_value(text, name, value):
+    p = e.parse_part(text)
+    assert p["name"] == name and p["value"] == pytest.approx(value)

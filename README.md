@@ -57,6 +57,11 @@ text or the part number. To change it, tap "Type" while adding, or open the part
 searchable in English and Czech, and "Find a type" on the Parts page shows only that type.
 The list is in `app/catalog.py`.
 
+## A bag marked with another value
+
+Write the real value first and the marked one in brackets: `680k (670k) x27 @resistor box`. Drawer matches
+projects with 680k and shows both, so you know which compartment to open. It is counted apart from other 680k.
+
 ## Reading a marking from a photo
 
 Tap the camera, drag a box tightly around the text, then tap "Read marking". Hold the phone so the light

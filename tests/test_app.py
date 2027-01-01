@@ -313,3 +313,8 @@ def test_size_of_one_label(c):
     assert c.put("/api/print-list", json=dict(kind="part", id=p["1 kΩ"], w=37, h=34)).status_code == 404      # not on the sheet
     ok(c.put("/api/print-list", json=dict(kind="box", id=box, w=None, h=None)))
     assert sizes()["drawer 1"] == (None, None)
+
+
+def test_marked_value_is_counted_apart(c):
+    s = add(c, "680R x6 @box\n680R (670R) x10 @box\n680R(670R) x2 @box")
+    assert {p["name"]: p["qty"] for p in s["parts"]} == {"680 \u03a9": 6, "680 \u03a9 (670 \u03a9)": 12}

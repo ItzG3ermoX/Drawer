@@ -372,7 +372,7 @@ function ask(html, onSave) {
 }
 const buttons = (save, del) => `<div class="bar"><button class="main">${save}</button><button type="button" class="btn" data-do="close">Cancel</button>${del ? `<button type="button" class="btn danger" data-do="${del}">Delete</button>` : ""}</div>`;
 const area = (name, label, val, rows, h) => `<label class="f">${label}<textarea name="${name}" rows="${rows}">${esc(val)}</textarea>${h ? `<p class="hint">${h}</p>` : ""}</label>`;
-const LISTHINT = "One part per line. Add <code>x5</code> for the count and <code>@drawer 2</code> for the place. Without a count it is saved as not counted. A line like <code>[Old TV board]</code> puts the parts below it on that salvaged board.";
+const LISTHINT = "One part per line. Add <code>x5</code> for the count and <code>@drawer 2</code> for the place. If a bag is marked with another value, put that in brackets: <code>680k (670k)</code>. Without a count it is saved as not counted. A line like <code>[Old TV board]</code> puts the parts below it on that salvaged board.";
 let cur = null;
 function partDialog(p) {
   cur = p;

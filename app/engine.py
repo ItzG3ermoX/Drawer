@@ -387,6 +387,10 @@ def read_desc(desc, force=None):
     if force:
         specs["type"] = force
 
+    # "680k (670k)" is a 680k part in a bag or compartment marked 670k
+    m, unmarked = _take(r"\(\s*([^()\s]+)\s*\)", work)
+    if m and not PKG_RE.fullmatch(m[1]):
+        work = unmarked
     toks = [t for t in re.split(r"[ ;]+", work) if t]
     value = None
     name = None
@@ -433,6 +437,9 @@ def read_desc(desc, force=None):
         value = None
     if kind in ("resistor", "capacitor", "inductor", "crystal") and value is not None:
         name = fmt(kind, value)
+        marked = _token_value(kind, m[1]) if m else None
+        if marked and fmt(kind, marked) != name:
+            name += f" ({fmt(kind, marked)})"
     if not name:
         name = desc
     if kind == "capacitor" and "polar" not in specs and value and value < 1e-7:
