@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drawer labels</title>
 <link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/labels.css"></head>
-<body><div id="tools"><button id="back">Back</button><label>Size <select id="size"><option value="s">Small, 40 × 16 mm</option><option value="m" selected>Medium, 60 × 25 mm</option><option value="l">Large, 90 × 40 mm</option></select></label>
+<body><div id="tools"><button id="back">Back</button><label>Size <select id="size"><option value="40x16">Small, 40 × 16 mm</option><option value="60x25" selected>Medium, 60 × 25 mm</option><option value="90x40">Large, 90 × 40 mm</option><option value="own">My own size</option></select></label>
+<span id="own" hidden><label>Width <input id="w" type="number" inputmode="decimal" min="20" max="190" step="0.5"></label> <label>Height <input id="h" type="number" inputmode="decimal" min="15" max="270" step="0.5"></label> mm</span>
 <label>Copies of each <input id="n" type="number" min="1" max="20" value="1"></label><button id="print" class="main">Print</button><button id="clear" hidden>Empty the sheet</button>
 <p id="info" role="status"></p></div>
 <main id="sheet"></main><script src="/labels.js"></script></body></html>

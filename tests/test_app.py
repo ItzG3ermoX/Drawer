@@ -287,3 +287,11 @@ def test_print_sheet(c):
     ok(c.delete(f"/api/parts/{p['1 kΩ']}"))
     assert ok(c.get("/api/state"))["labels"] == 0
     assert c.post("/api/print-list", json=dict(parts=["x"])).status_code == 400
+
+
+def test_own_label_size(c):
+    assert ok(c.get("/api/label-size")) == dict(w=60, h=25)
+    ok(c.put("/api/label-size", json=dict(w=37, h=34)))
+    assert ok(c.get("/api/label-size")) == dict(w=37, h=34)
+    for bad in (dict(w=5, h=34), dict(w=37, h=999), dict(w="37", h=34), dict(w=True, h=34), {}):
+        assert c.put("/api/label-size", json=bad).status_code == 400

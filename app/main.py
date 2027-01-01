@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS lines(
 CREATE TABLE IF NOT EXISTS places(
   id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, notes TEXT NOT NULL DEFAULT '',
   created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS print_list(
   kind TEXT NOT NULL, ref INTEGER NOT NULL, added TEXT NOT NULL, PRIMARY KEY(kind, ref));
 CREATE TABLE IF NOT EXISTS sheets(
@@ -640,6 +641,25 @@ def remove_labels():
     with db():
         db().executemany("DELETE FROM print_list WHERE kind=? AND ref=?", gone)
     return jsonify(left=len(waiting()))
+
+
+@app.get("/api/label-size")
+def get_label_size():
+    """Kept here, so a size set on the phone is used when printing from a computer."""
+    r = db().execute("SELECT value FROM settings WHERE key='label_size'").fetchone()
+    w, h = json.loads(r["value"]) if r else (60, 25)
+    return jsonify(w=w, h=h)
+
+
+@app.put("/api/label-size")
+def set_label_size():
+    d = body()
+    w, h = d.get("w"), d.get("h")
+    if not all(type(x) in (int, float) for x in (w, h)) or not (20 <= w <= 190 and 15 <= h <= 270):
+        return fail("A label can be 20 to 190 mm wide and 15 to 270 mm high.")
+    with db():
+        db().execute("INSERT OR REPLACE INTO settings(key,value) VALUES('label_size',?)", (json.dumps([w, h]),))
+    return jsonify(w=w, h=h)
 
 
 @app.get("/api/labels")
