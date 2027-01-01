@@ -98,7 +98,16 @@ audio_jack|Audio jack|connector|audio jack,headphone jack,3.5mm jack,jack 3.5,ja
 dc_jack|DC power jack|connector|dc jack,barrel jack,power jack,napajeci konektor,souosy konektor
 rca|RCA connector|connector|rca,cinch
 bnc|BNC connector|connector|bnc
-rf_connector|RF connector|connector|sma,ipex,u.fl,pl259,so239,rf connector,anteni konektor
+sma|SMA connector|connector|sma,rp-sma,sma konektor
+n_connector|N connector|connector|n-type connector,~n connector,~n konektor
+f_connector|F connector|connector|f-type connector,~f connector,~f konektor,~satellite,~satelit
+uhf_connector|UHF connector PL-259 or SO-239|connector|pl-259,so-239,uhf connector,uhf konektor
+mcx|MCX or MMCX connector|connector|mcx,mmcx
+ufl|u.FL or IPEX connector|connector|u.fl,ufl,ipex,i-pex,mhf4
+tv_connector|TV antenna connector|connector|iec 169-2,tv connector,tv antenna connector,tv konektor,televizni konektor,~koax,~belling-lee
+rf_connector|Other RF connector|connector|rf connector,tnc,coaxial connector,antenna connector,antenni konektor,koaxialni konektor
+rf_adapter|RF adapter|connector|rf adapter,~sma adapter,~sma to bnc,~redukce,~gender changer
+coax|Coax cable or pigtail|connector|coax,coaxial cable,pigtail,rg58,rg59,rg174,rg178,rg213,rg316,lmr-400,koaxialni kabel,~sma cable,~anteni kabel
 rj45|RJ45 or RJ11 connector|connector|rj45,rj11,ethernet connector
 dsub|D-sub connector|connector|d-sub,dsub,db9,db25,canon,vga connector
 idc|IDC connector|connector|idc,box header,ribbon connector
@@ -175,6 +184,17 @@ usb_serial|USB-serial adapter|module|usb-uart,usb serial,usb to serial,ftdi,usb 
 card_module|SD card module|module|sd card module,sd card,microsd,sd karta
 gps|GPS module|module|gps,gnss
 module|Module|module|module,modul,breakout
+sdr|SDR|radio|sdr,software defined radio,hackrf,rtl-sdr,msi.sdr,sdrplay,airspy,nesdr,~receiver,~prijimac,~rsp1,~dongle
+antenna|Antenna|radio|antenna,antena,aerial,dipole,dipol,discone,yagi
+lna|Low-noise amplifier|radio|low-noise amplifier,lna,antenna amplifier,antenni zesilovac,antenni predzesilovac
+rf_filter|Radio filter|radio|~fm filter,~bandpass,~bandstop,~notch,~low pass,~high pass,~pasmova propust,~pasmova zadrz
+attenuator|Attenuator or dummy load|radio|attenuator,terminator,dummy load,utlumovy clanek,utlum,umela zatez,zakoncovaci odpor
+upconverter|Upconverter or mixer|radio|upconverter,up-converter,downconverter,ham it up,rf mixer,smesovac
+bias_tee|Bias tee|radio|bias tee,bias-t,biastee
+balun|Balun or unun|radio|balun,unun
+splitter|RF splitter or switch|radio|rf splitter,antenna splitter,antenna switch,rf switch,antenni prepinac,rozbocovac
+rf_meter|Antenna or spectrum analyser|radio|nanovna,tinysa,vna,spectrum analyser,spectrum analyzer,antenna analyser,antenna analyzer,swr meter,psv metr
+two_way|Two-way radio|radio|walkie-talkie,walkie talkie,two-way radio,ham radio,cb radio,baofeng,quansheng,vysilacka
 motor|Motor|hardware|motor,dc motor,motorek
 servo|Servo|hardware|servo
 stepper|Stepper motor|hardware|stepper motor,stepper,krokovy motor
@@ -182,7 +202,6 @@ fan|Fan|hardware|fan,ventilator,vetrak
 solenoid|Solenoid|hardware|solenoid,elektromagnet
 pump|Pump|hardware|pump,cerpadlo
 heatsink|Heat sink|hardware|heat sink,heatsink,chladic
-antenna|Antenna|hardware|antenna,antena,aerial
 pcb|Circuit board|hardware|perfboard,stripboard,prototype board,copper clad,cuprextit,univerzalni deska,plosny spoj,pcb
 breadboard|Breadboard|hardware|breadboard,nepajive pole
 enclosure|Enclosure|hardware|enclosure,project box,krabicka
@@ -201,7 +220,7 @@ for _row in ROWS.strip().splitlines():
 
 # Broad words. They only count when nothing more exact is in the text.
 BROAD = {"resistor", "capacitor", "transistor", "diode", "chip", "inductor", "switch", "connector",
-         "module", "sensor", "display", "wire", "usb", "other"}
+         "module", "sensor", "display", "wire", "usb", "rf_connector", "other"}
 
 # The usual type when only the group is known.
 USUAL = {"resistor": "resistor", "capacitor": "capacitor", "inductor": "inductor", "transistor": "transistor",
@@ -249,10 +268,43 @@ def _rx(word):
 _FIND = [(t["id"], w, _rx(w)) for t in TYPES.values() for w in t["words"] if not w.startswith("~")]
 
 
+# Radio gear is named by what it is, not by the plug on it: "SMA male to BNC female" is an adapter and
+# "433 MHz antenna SMA" an antenna. The first rule that fits wins.
+_RF = r"(?:(?:rp-?)?sma|bnc|m?mcx|smb|tnc|u\.?fl|ipex|pl-?259|so-?239|uhf|iec|n[ -](?:type|male|female)|f-type)"
+_PLUG = rf"(?:{_RF}|n|f)"          # a lone N or F counts only next to another plug
+_SDR = (r"hackrf|rtl-? ?sdr|msi\.? ?sdr|sdrplay|sdr ?play|rsp ?(?:1[ab]?|2|dx)|airspy|nesdr|pluto ?sdr|adalm-? ?pluto|limesdr|"
+        r"bladerf|usrp|kiwi ?sdr|kraken ?sdr|funcube|fobos|portapack|sdr")
+_RADIO = [(re.compile(rx), tid) for rx, tid in (
+    (r"\b(?:bias[ -]?tee|bias-t)\b", "bias_tee"), (r"\b(?:up|down)-?converter\b|\bham it up\b", "upconverter"),
+    (r"\b(?:fm|am|rf|notch|band ?stop|band ?pass|high ?pass|low ?pass|ads-?b|lc)[ -]+(?:\S+ )?filt(?:er|r)\b|\bpasmova (?:propust|zadrz)\b", "rf_filter"),
+    (r"\blna\b", "lna"), (r"\b(?:antenna|antenn?i) (?:switch|splitter|prepinac|rozbocovac)\b", "splitter"),
+    (r"\b(?:attenuator|terminator|dummy load)\b", "attenuator"),
+    (rf"\b{_RF}\b.*\b(?:pigtail|coax|cable|kabel)\b|\b(?:pigtail|coax|cable|kabel|rg-?\d+\w*)\b.*\b{_RF}\b", "coax"),
+    (rf"^(?=.*\b(?:sma|bnc|mcx|uhf|pl-?259|so-?239|u\.?fl|tnc)\b)(?=.*\b(?:adapt[eo]r|redukce|spojka|coupler)\b)", "rf_adapter"),
+    (rf"^(?=.*\b{_RF}\b).*\b{_PLUG}\b(?: (?:male|female|plug|socket|samec|samice|m|f))?(?: (?:to|na)|-) ?{_PLUG}\b", "rf_adapter"),
+    (r"^(?!.*(?:ferrit|ferit|connector|konektor|socket|analy[sz]|amplif|zesil|cable|kabel)).*\b(?:antenna|antena|aerial)\b", "antenna"),
+    (rf"\b(?:{_SDR})\b", "sdr"),
+    (r"\bn[ -](?:type|male|female|connector|konektor|plug|socket|samec|samice)\b(?!.*(?:transistor|tranzistor|mosfet|fet\b))", "n_connector"),
+    (r"\bf[ -](?:type|connector|konektor|plug|socket)\b", "f_connector"))]
+
+
+def radio_type(t):
+    """`t` is plain text. What comes after "for" or "with" says little about the thing itself."""
+    main = re.split(r" (?:for|with|pro|vcetne) ", t)[0]
+    return next((tid for rx, tid in _RADIO if rx.search(main)), None)
+
+
 @lru_cache(maxsize=5000)
 def from_words(text):
     """The most exact type named in the text, or None."""
     t = plain(text)
+    if re.search(r"\b(?:diode|dioda|d|tvs|zener|schottky|1n\d{2,4}\w*|ss\d\d|m[1-7]|us1\w)\b", t):
+        t = re.sub(r"\bsma\b", " ", t)                    # here SMA is the size of a diode, not a connector
+    radio = radio_type(t)
+    if radio:
+        return radio
+    if re.search(r" (?:for|pro) ", t):                    # "SMA connector for RTL-SDR" is no SDR
+        t = re.sub(rf" (?:for|pro) .*\b(?:{_SDR})\b.*", "", t)
     best, score = None, 0
     for tid, word, rx in _FIND:
         n = len(word) + (0 if tid in BROAD else 100)

@@ -56,6 +56,7 @@ Every part has a type, such as fuse, push button, trimmer or tantalum capacitor.
 text or the part number. To change it, tap "Type" while adding, or open the part. The type list is
 searchable in English and Czech, and "Find a type" on the Parts page shows only that type.
 The list is in `app/catalog.py`.
+Radio gear has its own group: SDRs, antennas, amplifiers and filters, with SMA, BNC, N, F, MCX and u.FL under connectors.
 
 ## A bag marked with another value
 

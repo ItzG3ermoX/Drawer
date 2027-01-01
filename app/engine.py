@@ -6,7 +6,7 @@ import re
 from . import catalog
 
 KINDS = ["resistor", "pot", "capacitor", "inductor", "transistor", "diode", "ic", "crystal", "fuse", "switch",
-         "relay", "connector", "sound", "sensor", "display", "power", "module", "hardware", "other"]
+         "relay", "connector", "sound", "sensor", "display", "power", "module", "radio", "hardware", "other"]
 VALUED = ("resistor", "capacitor", "inductor", "crystal", "pot")
 
 # --- values -----------------------------------------------------------------
@@ -472,7 +472,7 @@ def type_of(part):
 def place(part):
     """Fills in type and group. Parts saved before types existed get them here."""
     part["type"] = type_of(part)
-    if part["kind"] in ("other", "ic") or part["specs"].get("type"):    # DHT22 is a sensor, BT136 a triac
+    if part["kind"] in ("other", "ic", "hardware") or part["specs"].get("type"):    # DHT22 is a sensor, BT136 a triac
         part["kind"] = catalog.TYPES[part["type"]]["kind"]
     return part
 

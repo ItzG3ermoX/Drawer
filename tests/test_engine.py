@@ -195,3 +195,21 @@ def test_types_in_projects():
 def test_marked_with_another_value(text, name, value):
     p = e.parse_part(text)
     assert p["name"] == name and p["value"] == pytest.approx(value)
+
+
+@pytest.mark.parametrize("text,kind,typ", [
+    ("HackRF One", "radio", "sdr"), ("RTL-SDR Blog V4", "radio", "sdr"), ("msi.sdr RSP1 clone", "radio", "sdr"), ("RTL-SDR V4 with dipole antenna", "radio", "sdr"),
+    ("SMA female connector", "connector", "sma"), ("SMA connector for RTL-SDR", "connector", "sma"), ("ant\u00e9nn\u00ed konektor SMA", "connector", "sma"),
+    ("N konektor", "connector", "n_connector"), ("F connector", "connector", "f_connector"), ("PL-259", "connector", "uhf_connector"), ("BNC x2", "connector", "bnc"),
+    ("SMA male to BNC female", "connector", "rf_adapter"), ("SMA to N adapter", "connector", "rf_adapter"), ("redukce SMA na BNC", "connector", "rf_adapter"),
+    ("u.FL to SMA pigtail 15cm", "connector", "coax"), ("433 MHz antenna SMA", "radio", "antenna"), ("LNA SPF5189Z SMA", "radio", "lna"),
+    ("FM bandstop filter", "radio", "rf_filter"), ("NanoVNA", "radio", "rf_meter"), ("SMA attenuator 10dB", "radio", "attenuator"),
+    ("ferrite antenna", "inductor", "ferrite_rod"), ("SS14 SMA", "diode", "diode"), ("dupont wires F-F", "connector", "pin_header"), ("HDMI cable M-F", "connector", "wire"),
+    ("N-type transistor", "transistor", "transistor"), ("CC1101 433 MHz module", "module", "radio_module"), ("case for HackRF One", "other", "other")])
+def test_radio_gear(text, kind, typ):
+    p = e.place(e.parse_part(text))
+    assert (p["kind"], p["type"]) == (kind, typ)
+
+
+def test_old_antenna_moves_to_radio():
+    assert e.place(dict(kind="hardware", name="Antenna", desc="Antenna", value=None, specs={}))["kind"] == "radio"

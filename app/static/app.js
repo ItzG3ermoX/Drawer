@@ -1,7 +1,7 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KIND = {resistor:"Resistors",pot:"Potentiometers and trimmers",capacitor:"Capacitors",inductor:"Coils",transistor:"Transistors",diode:"Diodes and LEDs",ic:"Chips",crystal:"Crystals and filters",fuse:"Fuses and protection",switch:"Switches and buttons",relay:"Relays",connector:"Connectors and wire",sound:"Sound",sensor:"Sensors",display:"Displays and lamps",power:"Power",module:"Modules",hardware:"Mechanical",other:"Other parts"};
+const KIND = {resistor:"Resistors",pot:"Potentiometers and trimmers",capacitor:"Capacitors",inductor:"Coils",transistor:"Transistors",diode:"Diodes and LEDs",ic:"Chips",crystal:"Crystals and filters",fuse:"Fuses and protection",switch:"Switches and buttons",relay:"Relays",connector:"Connectors and wire",sound:"Sound",sensor:"Sensors",display:"Displays and lamps",power:"Power",module:"Modules",radio:"Radio and antennas",hardware:"Mechanical",other:"Other parts"};
 let TYPES = [], T = {};
 const typeName = p => T[p.type]?.name || "Other part";
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b || a + "s"}`;
@@ -45,9 +45,15 @@ const KINDART = {
   sensor:`<path d="M26 28v12M32 28v12M38 28v12" ${M}/><rect x="20" y="4" width="24" height="25" rx="2" fill="#e9edf1" stroke="#8f9ba7"/><path d="M25 10h14M25 15h14M25 20h14" stroke="#6a7682" stroke-width="2.200"/>`,
   display:`<rect x="7" y="5" width="50" height="30" rx="2" fill="#1f5c3d"/><rect x="12" y="10" width="40" height="20" fill="#bcd85f"/><path d="M17 17h20M17 23h28" stroke="#33451a" stroke-width="2.400"/>`,
   power:`<rect x="8" y="10" width="44" height="21" rx="3" fill="#2a2f35" stroke="var(--metal)"/><rect x="38" y="10" width="14" height="21" fill="#c98a2b"/><rect x="52" y="16" width="4" height="9" fill="var(--metal)"/><path d="M42 20.500h7M45.500 17v7" stroke="#2a1503" stroke-width="1.800"/>`,
+  radio:`<rect x="6" y="15" width="40" height="18" rx="2.500" ${K}/><rect x="46" y="20" width="8" height="8" fill="#c9a53a"/><path d="M54 24h6V3" ${M}/><circle cx="14" cy="24" r="2.500" fill="#5fc27a"/><path d="M21 24h3l2-5 3 10 3-8 2 3h5" stroke="#8fb8cf" stroke-width="1.800" fill="none"/>`,
   hardware:`<path d="M22 7h20l10 13.500L42 34H22L12 20.500z" fill="#aeb8c2" stroke="#8f9ba7"/><circle cx="32" cy="20.500" r="7.500" fill="var(--sheet)" stroke="#8f9ba7"/>`,
 };
+const PLUGART = `<path d="M4 20h9" ${M}/><rect x="13" y="11" width="12" height="18" rx="1.500" fill="#c9a53a" stroke="#8a6d1c"/><path d="M25 8h17v24H25z" fill="#d9b94e" stroke="#8a6d1c"/><path d="M29 8v24M33 8v24M37 8v24" stroke="#8a6d1c" stroke-width="1.400"/><path d="M42 20h12" stroke="#c9a53a" stroke-width="3"/>`;
 const TYPEART = {
+  sma:PLUGART, bnc:PLUGART, n_connector:PLUGART, f_connector:PLUGART, uhf_connector:PLUGART, mcx:PLUGART, tv_connector:PLUGART, rf_connector:PLUGART,
+  rf_adapter:`<path d="M6 11h18v18H6zM40 11h18v18H40z" fill="#d9b94e" stroke="#8a6d1c"/><path d="M24 15h16v10H24z" fill="#b9bec3" stroke="#8f9ba7"/><path d="M11 11v18M16 11v18M48 11v18M53 11v18" stroke="#8a6d1c" stroke-width="1.400"/>`,
+  coax:`<path d="M13 12C34 4 28 36 51 28" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M3 8h11v8H3zM50 24h11v8H50z" fill="#d9b94e" stroke="#8a6d1c"/>`,
+  antenna:`<path d="M32 38V9" ${M}/><circle cx="32" cy="7" r="3" fill="var(--ink)"/><path d="M24 38h16" stroke="var(--ink)" stroke-width="3"/><path d="M24 2q-5 5 0 11M18 0q-8 8 0 16M40 2q5 5 0 11M46 0q8 8 0 16" stroke="#3b78d8" stroke-width="1.800" fill="none"/>`,
   push_button:`<path d="M14 30v9M50 30v9" ${M}/><rect x="12" y="9" width="40" height="23" rx="2" ${K}/><circle cx="32" cy="20.500" r="7.500" fill="#c9d2db"/>`,
   led:LEDART("#d9463c"), ir_led:LEDART("#6b5a86"), photodiode:LEDART("#5c6a78"), rgb_led:LEDART("#d9463c") + `<path d="M28.700 28V6h6.600v22z" fill="#3aa65a"/><path d="M35.300 28V6.500Q42 8 42 15v13z" fill="#3b78d8"/>`,
   tantalum_cap:`<path d="M28 28v12M36 28v12" ${M}/><path d="M32 3q13 10 11 19-2 8-11 8t-11-8Q19 13 32 3z" fill="#d9a21f"/><path d="M36 15v7M32.500 18.500h7" stroke="#4a3200" stroke-width="1.800"/>`,
