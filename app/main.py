@@ -108,6 +108,7 @@ def bad_file(e):
     return fail(str(e))
 
 
+@app.errorhandler(orders.PdfError)
 @app.errorhandler(sheets.SheetError)
 def bad_sheet(e):
     return fail(str(e))
@@ -477,9 +478,14 @@ def add_parts():
 
 @app.post("/api/orders")
 def read_order():
+    if request.mimetype == "application/pdf":
+        rows = orders.read(orders.pdf_text(request.get_data())[:400_000])
+        if not rows:
+            return fail("No parts found in that PDF. Copy the item lines from the order email instead.")
+        return jsonify(rows=rows)
     rows = orders.read(str(body().get("text", ""))[:200_000])
     if not rows:
-        return fail("No parts found in that text. Copy the lines with the names and counts.")
+        return fail("No parts with counts found in that text. If it comes from a PDF, choose the PDF instead.")
     return jsonify(rows=rows)
 
 

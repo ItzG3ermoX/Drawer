@@ -356,7 +356,7 @@ def read_desc(desc, force=None):
         m, work = _take(r"(?<![\w.])(\d+(?:\.\d+)?)\s?V\b", work)
         if m:
             specs["v"] = float(m[1])
-    m, work = _take(r"(?<![\w.])(\d+(?:\.\d+)?)\s?([mu]?)A\b", work)
+    m, work = _take(r"(?<![\w.-])(\d+(?:\.\d+)?)\s?([mu]?)A\b", work)
     if m:
         specs["a"] = float(m[1]) * MULT[m[2]]
     m = PKG_RE.search(work)

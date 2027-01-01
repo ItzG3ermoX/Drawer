@@ -453,8 +453,9 @@ function labelDialog() {
   };
 }
 function orderDialog() {
-  ask(`<h2>Add from a shop order</h2><p class="hint">Copy the list of items from the order email, invoice or cart and paste it here. Works with dratek.cz, LaskaKit and most other shops. You check the list before anything is added.</p>
-    ${area("text", "Order", "", 11)}${buttons("Find the parts")}`, async d => {
+  ask(`<h2>Add from a shop order</h2><p class="hint">Choose the PDF invoice, or paste the list of items from the order email or cart. You check the list before anything is added, and the invoice itself is not saved.</p>
+    <div class="bar"><label class="btn">Choose a PDF invoice<input type="file" accept="application/pdf,.pdf" id="orderpdf"></label></div>
+    ${area("text", "Or paste the order", "", 8)}${buttons("Find the parts")}`, async d => {
     try { const j = await api("POST", "/api/orders", d); setTimeout(() => orderReview(j.rows), 0); return true; } catch (e) { toast(e.message); }
   });
 }
@@ -642,6 +643,10 @@ document.addEventListener("change", async e => {
     if (t.id === "qrcam") {
       const im = await createImageBitmap(t.files[0], {imageOrientation:"from-image"}).catch(() => null);
       onScan(im ? readCode(im, im.width, im.height) : "");
+    } else if (t.id === "orderpdf") {
+      toast("Reading the invoice");
+      const j = await api("POST", "/api/orders", new Blob([t.files[0]], {type:"application/pdf"}));
+      orderReview(j.rows);
     } else if (t.dataset.sheet) {
       if (t.files[0].size > 30 * 1024 * 1024) throw new Error("That PDF is over 30 MB.");
       await getSheet(new Blob([t.files[0]], {type:"application/pdf"}), "Saving the datasheet");

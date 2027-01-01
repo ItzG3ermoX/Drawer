@@ -108,7 +108,7 @@ banana|Banana plug or socket|connector|banana,bananek,zdirka
 ic_socket|Chip socket|connector|ic socket,chip socket,dip socket,patice
 jumper|Jumper|connector|jumper,propojka
 crocodile|Crocodile clip|connector|crocodile clip,alligator clip,krokodyl
-wire|Wire or cable|connector|wire,cable,dupont wire,jumper wire,kabel,drat,vodic,lanko
+wire|Wire or cable|connector|test lead,merici snur,merici vodic,merici hrot,probe,wire,cable,dupont wire,jumper wire,kabel,drat,vodic,lanko
 speaker|Speaker|sound|speaker,loudspeaker,reproduktor
 buzzer|Buzzer|sound|buzzer,bzucak,siren
 piezo|Piezo disc|sound|piezo disc,piezo,piezo element

@@ -82,7 +82,8 @@ If it finds nothing, search the web and paste the link of the PDF, or upload it.
 
 ## Shop orders
 
-Parts page, "Add from a shop order": paste the item list from the email, invoice or cart, check it, add it.
+Parts page, "Add from a shop order": choose the PDF invoice, or paste the item list from the email or cart,
+then check it and add it. The invoice is read and not saved.
 
 ## KiCad
 
